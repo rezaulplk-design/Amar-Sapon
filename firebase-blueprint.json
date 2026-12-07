@@ -1,0 +1,609 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator membership document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the administrator."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Verified administrator email address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "PII-isolated student account preferences stored per Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the student."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Student display name."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "description": "Student verified email address."
+        },
+        "preferredTrack": {
+          "type": "string",
+          "enum": ["SEBA", "CBSE", "JEE", "NEET", "UPSC", "APSC", "GOVT_JOBS"],
+          "maxLength": 20,
+          "description": "Selected exam track."
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "enum": ["en", "as", "hi", "bn"],
+          "maxLength": 8,
+          "description": "Selected UI/lesson medium."
+        },
+        "autoTranslateAI": {
+          "type": "boolean",
+          "description": "Whether lessons automatically sync to the global medium."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "name",
+        "email",
+        "preferredTrack",
+        "preferredLanguage",
+        "autoTranslateAI",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CachedLesson": {
+      "title": "CachedLesson",
+      "description": "Cached structured lesson or bilingual lesson keyed by board, class, subject, chapter, and language.",
+      "type": "object",
+      "properties": {
+        "cacheKey": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Canonical deterministic cache key matching the document ID."
+        },
+        "board": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32,
+          "description": "Exam board or track (e.g., SEBA, CBSE)."
+        },
+        "classLevel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Class or stage label."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Subject name."
+        },
+        "chapter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Chapter identifier or title."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "as", "hi", "bn", "brx"],
+          "maxLength": 8,
+          "description": "Language code of the cached lesson."
+        },
+        "lessonKind": {
+          "type": "string",
+          "enum": ["teaching", "bilingual"],
+          "maxLength": 16,
+          "description": "Whether this payload is an AITeachingLesson or BilingualLessonPayload."
+        },
+        "lessonData": {
+          "type": "object",
+          "description": "Native Firestore Map containing the full structured lesson payload."
+        },
+        "authorUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID of the verified user who persisted the cached lesson."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "cacheKey",
+        "board",
+        "classLevel",
+        "subject",
+        "chapter",
+        "language",
+        "lessonKind",
+        "lessonData",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CachedVoiceClip": {
+      "title": "CachedVoiceClip",
+      "description": "Cached AI Teacher TTS script, persona metadata, and bounded audio payload.",
+      "type": "object",
+      "properties": {
+        "voiceKey": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Deterministic voice cache key matching the document ID."
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional subject name for persona mapping."
+        },
+        "teacherName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Dedicated AI teacher persona name."
+        },
+        "teacherAvatar": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "Avatar image path or identifier for the AI teacher."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "as", "hi", "bn", "brx"],
+          "maxLength": 8,
+          "description": "Spoken language code."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200,
+          "description": "Normalized spoken chunk text."
+        },
+        "mimeType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Audio MIME type (e.g., audio/wav)."
+        },
+        "audioBase64": {
+          "type": "string",
+          "maxLength": 450000,
+          "description": "Bounded base64 audio payload stored safely under Firestore 1MB limit."
+        },
+        "audioUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional external or storage URL for audio clip."
+        },
+        "authorUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "UID of the verified user who persisted the voice clip."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "voiceKey",
+        "teacherName",
+        "teacherAvatar",
+        "language",
+        "text",
+        "mimeType",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudentQAEntry": {
+      "title": "StudentQAEntry",
+      "description": "Persisted student question and AI teacher answer for a specific chapter and language.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Unique Q&A entry ID matching the document ID."
+        },
+        "userId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the owning student."
+        },
+        "board": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Optional board or track."
+        },
+        "classLevel": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "Optional class label."
+        },
+        "subject": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Optional subject name."
+        },
+        "chapter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Chapter title."
+        },
+        "chapterId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Canonical chapter identifier."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "as", "hi", "bn", "brx"],
+          "maxLength": 8,
+          "description": "Language code of the Q&A."
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Student question text."
+        },
+        "answer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000,
+          "description": "AI Teacher response text."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["voice", "text"],
+          "maxLength": 16,
+          "description": "Input mode used by the student."
+        },
+        "bookmarked": {
+          "type": "boolean",
+          "description": "Whether the student bookmarked this Q&A for revision/PDF export."
+        },
+        "teacherName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Name of the AI teacher persona answering the question."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64,
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "chapter",
+        "chapterId",
+        "language",
+        "question",
+        "answer",
+        "mode",
+        "bookmarked",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VoiceAssetMetadata": {
+      "title": "VoiceAssetMetadata",
+      "description": "Metadata registry for synthesized AI Voice WAV files stored on server disk and Cloud Storage.",
+      "type": "object",
+      "properties": {
+        "audioId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Deterministic audio ID matching the document ID."
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "as", "hi", "bn"],
+          "maxLength": 8,
+          "description": "Synthesized speech language code."
+        },
+        "chapterId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Optional syllabus chapter ID."
+        },
+        "lessonId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Optional composite lesson key."
+        },
+        "voiceProvider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Pluggable TTS provider identifier."
+        },
+        "voiceModel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Model name used to synthesize the WAV clip."
+        },
+        "voiceGender": {
+          "type": "string",
+          "enum": ["female", "male"],
+          "maxLength": 12,
+          "description": "Voice persona gender."
+        },
+        "teacherName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Subject AI teacher display name."
+        },
+        "audioUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Relative server WAV streaming endpoint URL."
+        },
+        "firebaseStorageUrl": {
+          "type": "string",
+          "maxLength": 800,
+          "description": "Optional Cloud Storage download URL."
+        },
+        "durationSeconds": {
+          "type": "number",
+          "description": "Exact WAV duration in seconds."
+        },
+        "byteSize": {
+          "type": "integer",
+          "description": "Exact WAV byte size."
+        },
+        "format": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Audio MIME format."
+        },
+        "textHash": {
+          "type": "string",
+          "maxLength": 64,
+          "description": "SHA-256 prefix of normalized text."
+        },
+        "textPreview": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "Short text preview."
+        },
+        "authorUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128,
+          "description": "Verified user UID who synced this metadata."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "audioId",
+        "language",
+        "voiceProvider",
+        "voiceModel",
+        "voiceGender",
+        "teacherName",
+        "audioUrl",
+        "durationSeconds",
+        "byteSize",
+        "format",
+        "textHash",
+        "authorUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VoiceSettingsConfig": {
+      "title": "VoiceSettingsConfig",
+      "description": "Admin-managed AI voice configuration and enabled languages.",
+      "type": "object",
+      "properties": {
+        "settingId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 64
+        },
+        "provider": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "primaryModel": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "enabledLanguages": {
+          "type": "object",
+          "description": "Boolean map of enabled voice languages."
+        },
+        "autoSyncEnabled": {
+          "type": "boolean"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "settingId",
+        "provider",
+        "primaryModel",
+        "enabledLanguages",
+        "autoSyncEnabled",
+        "updatedByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VoiceErrorLog": {
+      "title": "VoiceErrorLog",
+      "description": "Client-reported voice generation or playback diagnostic log.",
+      "type": "object",
+      "properties": {
+        "errorId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 48
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "as", "hi", "bn"],
+          "maxLength": 8
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "userId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "maxLength": 64
+        }
+      },
+      "required": ["errorId", "code", "language", "message", "userId", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted administrator membership registry."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Private user account profiles and study preferences."
+    },
+    "/lessons_cache/{lessonKey}": {
+      "schema": { "$ref": "#/entities/CachedLesson" },
+      "description": "Shared cache-first lesson storage keyed by board, class, subject, chapter, and language."
+    },
+    "/ai_voice_cache/{voiceKey}": {
+      "schema": { "$ref": "#/entities/CachedVoiceClip" },
+      "description": "Cached AI Teacher TTS audio clips and educator persona metadata."
+    },
+    "/student_qa_history/{qaId}": {
+      "schema": { "$ref": "#/entities/StudentQAEntry" },
+      "description": "Per-student saved Teacher (Voice/Text) Q&A doubt history and bookmarks."
+    },
+    "/voice_assets/{audioId}": {
+      "schema": { "$ref": "#/entities/VoiceAssetMetadata" },
+      "description": "Metadata registry for synthesized voice WAV files."
+    },
+    "/voice_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/VoiceSettingsConfig" },
+      "description": "Global admin voice provider, model, and language configuration."
+    },
+    "/voice_errors/{errorId}": {
+      "schema": { "$ref": "#/entities/VoiceErrorLog" },
+      "description": "Categorized voice playback and synthesis error diagnostics."
+    }
+  }
+}

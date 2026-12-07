@@ -1,0 +1,565 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', 'Noto Sans Bengali', 'Noto Sans Devanagari', sans-serif;
+    --font-sans: 'Plus Jakarta Sans', 'Noto Sans Bengali', 'Noto Sans Devanagari', system-ui, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 7.5rem;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-overflow-scrolling: touch;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.smooth-scroll-region {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  scroll-behavior: smooth;
+}
+
+.horizontal-scroll-strip {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.horizontal-scroll-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.balance-text {
+  text-wrap: balance;
+}
+
+.brand-wordmark {
+  display: inline-block;
+  font-family: var(--font-display);
+  line-height: 1.25;
+  padding-top: 0.05em;
+  padding-bottom: 0.08em;
+  background-image: linear-gradient(125deg, #1e3a8a 0%, #1d4ed8 38%, #0d9488 74%, #d97706 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .brand-wordmark {
+  background-image: linear-gradient(125deg, #dbeafe 0%, #93c5fd 35%, #5eead4 72%, #fcd34d 100%);
+}
+
+@page {
+  size: A4;
+  margin: 14mm 12mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .brand-wordmark {
+    background-image: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    color: #1e1b4b !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  /* When WatermarkedPdfModal is open, hide background app chrome so only the PDF sheet prints cleanly */
+  body.has-active-pdf-modal #root {
+    display: none !important;
+  }
+
+  body.has-active-pdf-modal .pdf-print-modal-backdrop {
+    position: static !important;
+    inset: auto !important;
+    display: block !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+  }
+
+  .print-sheet {
+    position: static !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+
+  .print-sheet-scroller {
+    position: static !important;
+    overflow: visible !important;
+    max-height: none !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  /* Multi-page fixed diagonal watermark repeated across every printed PDF page */
+  .pdf-watermark-fixed {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 0 !important;
+    pointer-events: none !important;
+  }
+
+  .pdf-print-table {
+    position: relative !important;
+    z-index: 1 !important;
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  .pdf-print-table thead {
+    display: table-header-group !important;
+  }
+
+  .pdf-print-table tfoot {
+    display: table-footer-group !important;
+  }
+
+  .pdf-item-avoid-break {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  .pdf-heading-avoid-after {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  /* Global fallback watermark when printing any general page via Ctrl+P without the PDF modal */
+  body:not(.has-active-pdf-modal) .global-print-watermark-root {
+    display: block !important;
+  }
+
+  body:not(.has-active-pdf-modal) #root {
+    padding-top: 12mm;
+    padding-bottom: 10mm;
+  }
+
+  .global-print-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #cbd5e1;
+    background: rgba(255, 255, 255, 0.94);
+    padding: 2mm 4mm;
+    font-size: 9pt;
+    color: #1e1b4b;
+  }
+
+  .global-print-footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #cbd5e1;
+    background: rgba(255, 255, 255, 0.94);
+    padding: 2mm 4mm;
+    font-size: 8.5pt;
+    color: #475569;
+  }
+}
+
+/* Classroom Slideshow & Voice Deck GPU-Composited Animations */
+@keyframes maam-breathe {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scaleY(1);
+  }
+  50% {
+    transform: translate3d(0, -1.8px, 0) scaleY(1.012);
+  }
+}
+
+@keyframes maam-head-nod {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  30% {
+    transform: translate3d(0, 1.5px, 0) rotate(1.4deg);
+  }
+  65% {
+    transform: translate3d(0, -1px, 0) rotate(-1.1deg);
+  }
+}
+
+@keyframes maam-head-idle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -1px, 0) rotate(0.6deg);
+  }
+}
+
+@keyframes maam-listen-tilt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-2.5deg);
+  }
+  50% {
+    transform: translate3d(0, -1.5px, 0) rotate(-4deg);
+  }
+}
+
+@keyframes maam-blink {
+  0%, 92%, 100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes maam-mouth-talk {
+  0%, 100% {
+    transform: scaleY(0.35) scaleX(0.95);
+  }
+  20% {
+    transform: scaleY(1) scaleX(1.06);
+  }
+  40% {
+    transform: scaleY(0.55) scaleX(0.98);
+  }
+  65% {
+    transform: scaleY(1.12) scaleX(1.04);
+  }
+  82% {
+    transform: scaleY(0.45) scaleX(1);
+  }
+}
+
+@keyframes maam-pointer-guide {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  40% {
+    transform: translate3d(3px, -4px, 0) rotate(-7deg);
+  }
+  75% {
+    transform: translate3d(1px, -2px, 0) rotate(-3deg);
+  }
+}
+
+@keyframes maam-listen-hand {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-1px, -3px, 0) rotate(6deg);
+  }
+}
+
+@keyframes maam-wave-bar {
+  0%, 100% {
+    transform: scaleY(0.35);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.maam-breathe {
+  animation: maam-breathe 3.8s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.maam-head-speaking {
+  animation: maam-head-nod 2.1s ease-in-out infinite;
+  transform-origin: 120px 135px;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.maam-head-idle {
+  animation: maam-head-idle 4.6s ease-in-out infinite;
+  transform-origin: 120px 135px;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.maam-head-listening {
+  animation: maam-listen-tilt 2.6s ease-in-out infinite;
+  transform-origin: 120px 135px;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.maam-eye-blink {
+  animation: maam-blink 4.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.maam-mouth-speaking {
+  animation: maam-mouth-talk 0.38s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 140ms ease-out;
+}
+
+.maam-arm-pointing {
+  animation: maam-pointer-guide 2.2s ease-in-out infinite;
+  transform-origin: 162px 175px;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.maam-arm-listening {
+  animation: maam-listen-hand 2.4s ease-in-out infinite;
+  transform-origin: 78px 175px;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.maam-wave-bar-1 {
+  animation: maam-wave-bar 0.72s ease-in-out infinite;
+  transform-origin: bottom;
+}
+.maam-wave-bar-2 {
+  animation: maam-wave-bar 0.56s ease-in-out 0.14s infinite;
+  transform-origin: bottom;
+}
+.maam-wave-bar-3 {
+  animation: maam-wave-bar 0.68s ease-in-out 0.28s infinite;
+  transform-origin: bottom;
+}
+.maam-wave-bar-4 {
+  animation: maam-wave-bar 0.6s ease-in-out 0.08s infinite;
+  transform-origin: bottom;
+}
+
+/* Photorealistic Subject Educator Stage + Handwriting Whiteboard Animations */
+@keyframes teacher-stage-breathe {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -2.5px, 0) scale(1.012);
+  }
+}
+
+@keyframes teacher-stage-talk-sway {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1.015);
+  }
+  35% {
+    transform: translate3d(1.5px, -2px, 0) rotate(0.45deg) scale(1.022);
+  }
+  70% {
+    transform: translate3d(-1px, -1px, 0) rotate(-0.35deg) scale(1.018);
+  }
+}
+
+@keyframes teacher-lip-cadence {
+  0%, 100% {
+    transform: scaleX(0.92) scaleY(0.45);
+    opacity: 0.72;
+  }
+  25% {
+    transform: scaleX(1.08) scaleY(1);
+    opacity: 0.98;
+  }
+  50% {
+    transform: scaleX(0.96) scaleY(0.62);
+    opacity: 0.85;
+  }
+  75% {
+    transform: scaleX(1.1) scaleY(1.05);
+    opacity: 1;
+  }
+}
+
+@keyframes teacher-stylus-write {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-14deg);
+  }
+  25% {
+    transform: translate3d(8px, -3px, 0) rotate(-8deg);
+  }
+  50% {
+    transform: translate3d(14px, 1px, 0) rotate(-16deg);
+  }
+  75% {
+    transform: translate3d(6px, -2px, 0) rotate(-10deg);
+  }
+}
+
+@keyframes board-note-handwrite {
+  0% {
+    opacity: 0;
+    transform: translate3d(-10px, 4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes board-sketch-draw {
+  0% {
+    stroke-dashoffset: 240;
+    opacity: 0.4;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.teacher-stage-breathe {
+  animation: teacher-stage-breathe 4.4s ease-in-out infinite;
+  transform-origin: center bottom;
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.teacher-stage-speaking {
+  animation: teacher-stage-talk-sway 2.8s ease-in-out infinite;
+  transform-origin: center bottom;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.teacher-lip-cadence {
+  animation: teacher-lip-cadence 0.42s ease-in-out infinite;
+  transform-origin: center;
+}
+
+.teacher-stylus-write {
+  animation: teacher-stylus-write 1.35s ease-in-out infinite;
+  transform-origin: bottom left;
+}
+
+.board-note-handwrite {
+  animation: board-note-handwrite 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.board-sketch-draw {
+  stroke-dasharray: 240;
+  animation: board-sketch-draw 1.8s ease-out forwards;
+}
+
+@keyframes slide-stage-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes slide-point-reveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(-8px, 4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cinema-modal-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.slide-stage-enter {
+  animation: slide-stage-enter 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.slide-point-reveal {
+  animation: slide-point-reveal 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cinema-modal-enter {
+  animation: cinema-modal-enter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .maam-breathe,
+  .maam-head-speaking,
+  .maam-head-idle,
+  .maam-head-listening,
+  .maam-eye-blink,
+  .maam-mouth-speaking,
+  .maam-arm-pointing,
+  .maam-arm-listening,
+  .maam-wave-bar-1,
+  .maam-wave-bar-2,
+  .maam-wave-bar-3,
+  .maam-wave-bar-4,
+  .teacher-stage-breathe,
+  .teacher-stage-speaking,
+  .teacher-lip-cadence,
+  .teacher-stylus-write,
+  .board-note-handwrite,
+  .board-sketch-draw,
+  .slide-stage-enter,
+  .slide-point-reveal,
+  .cinema-modal-enter {
+    animation: none !important;
+    stroke-dasharray: none !important;
+  }
+}

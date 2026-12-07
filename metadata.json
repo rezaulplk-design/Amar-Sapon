@@ -1,0 +1,6 @@
+{
+  "name": "আমাৰ সপোন (Amar Sapon)",
+  "description": "An AI-powered bilingual and multilingual educational hub helping students achieve their academic and career dreams across SEBA, CBSE, JEE, NEET, and Government Jobs Exams.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
